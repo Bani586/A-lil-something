@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A lil something — Custom Sweater &amp; Surprise Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FFF9F2;
+      --ink: #1F1A24;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    .font-hand {
+      font-family: 'Caveat', cursive, sans-serif;
+    }
+    .craft-dots {
+      background-image: radial-gradient(#E8DCCB 1.3px, transparent 1.3px);
+      background-size: 20px 20px;
+    }
+    .vibe-confetti {
+      background: linear-gradient(135deg, #FFF3E0 0%, #FFE4EC 50%, #E0F7FA 100%);
+    }
+    .vibe-sunset {
+      background: linear-gradient(135deg, #FFE29F 0%, #FFA99F 50%, #FF719A 100%);
+    }
+    .vibe-mint {
+      background: linear-gradient(135deg, #D4FC79 0%, #96E6A1 50%, #84FAB0 100%);
+    }
+    .vibe-starry {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #581C87 100%);
+      color: #F8FAFC;
+    }
+    .vibe-checker {
+      background-color: #FFFDF7;
+      background-image:
+        linear-gradient(45deg, #FFE4EC 25%, transparent 25%),
+        linear-gradient(-45deg, #FFE4EC 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E0F2FE 75%),
+        linear-gradient(-45deg, transparent 75%, #E0F2FE 75%);
+      background-size: 36px 36px;
+      background-position: 0 0, 0 18px, 18px -18px, -18px 0;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+      50% { transform: translateY(-7px) rotate(0.8deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4.2s ease-in-out infinite;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg) scale(1.03); }
+      75% { transform: rotate(4deg) scale(1.03); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.45s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-shadow {
+      box-shadow: 0 6px 0 rgba(31, 26, 36, 0.08), 0 14px 30px rgba(31, 26, 36, 0.06);
+    }
+    .btn-pop {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-pop:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    .scratch-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="craft-dots min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-[#EFE5D8]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FF5E7E] via-[#FF9F1C] to-[#9B5DE5] flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="gift" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#1F1A24] truncate">A lil something</h1>
+          <p class="text-[11px] text-[#6E6578] font-medium hidden sm:block">Custom Knit &amp; Surprise Studio</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex bg-[#F4ECE1] p-1 rounded-full border border-[#E5D8C7]">
+          <button id="nav-studio-btn" type="button" class="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all">
+            Customize
+          </button>
+          <button id="nav-surprise-btn" type="button" class="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all">
+            Preview Surprise
+          </button>
+        </div>
+        <button id="sound-toggle-btn" type="button" title="Toggle sound effects" class="w-9 h-9 rounded-full bg-[#F4ECE1] hover:bg-[#EADCCB] flex items-center justify-center text-[#1F1A24] transition-colors">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-[#1F1A24] text-white px-4 py-2.5 rounded-full text-sm font-semibold shadow-xl flex items-center gap-2">
+      <span id="toast-icon">✨</span>
+      <span id="toast-text">Copied!</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== CREATOR STUDIO VIEW ==================== -->
+    <section id="studio-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Live Sweater Stage -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <div id="studio-stage" class="rounded-3xl border-2 border-[#1F1A24]/10 p-5 sm:p-6 card-shadow transition-all duration-300 vibe-confetti relative overflow-hidden">
+          <!-- Stage Top Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 relative z-10">
+            <div class="inline-flex bg-white/90 backdrop-blur p-1 rounded-full shadow-sm border border-black/5">
+              <button type="button" data-render-mode="illustrated" class="render-mode-pill px-3 py-1 rounded-full text-xs font-bold transition-all">
+                ✏️ Illustrated
+              </button>
+              <button type="button" data-render-mode="realistic" class="render-mode-pill px-3 py-1 rounded-full text-xs font-bold transition-all">
+                🧶 Realistic Knit
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="randomize-btn" type="button" class="btn-pop bg-white/90 hover:bg-white text-[#1F1A24] px-3 py-1.5 rounded-full text-xs font-bold shadow-sm border border-black/5 flex items-center gap-1">
+                <span>🎲</span> Surprise Me
+              </button>
+            </div>
+          </div>
+
+          <!-- Sweater SVG Container -->
+          <div id="studio-sweater-wrap" class="relative flex items-center justify-center py-2 sm:py-4 min-h-[300px] sm:min-h-[350px]">
+            <!-- Dynamic SVG injected here -->
+          </div>
+
+          <!-- Stage Bottom Info & Vibe Pills -->
+          <div class="mt-3 pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 relative z-10">
+            <div class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/85 text-[#1F1A24] shadow-sm" id="sweater-summary-badge">
+              Crewneck · Classic · Illustrated
+            </div>
+            <div class="flex items-center gap-1.5" title="Surprise Backdrop">
+              <button type="button" data-vibe="confetti" class="vibe-dot w-5 h-5 rounded-full border-2 border-white shadow bg-gradient-to-br from-[#FFE4EC] to-[#E0F7FA]"></button>
+              <button type="button" data-vibe="sunset" class="vibe-dot w-5 h-5 rounded-full border-2 border-white shadow bg-gradient-to-br from-[#FFE29F] to-[#FF719A]"></button>
+              <button type="button" data-vibe="mint" class="vibe-dot w-5 h-5 rounded-full border-2 border-white shadow bg-gradient-to-br from-[#D4FC79] to-[#84FAB0]"></button>
+              <button type="button" data-vibe="starry" class="vibe-dot w-5 h-5 rounded-full border-2 border-white shadow bg-gradient-to-br from-[#1E1B4B] to-[#581C87]"></button>
+              <button type="button" data-vibe="checker" class="vibe-dot w-5 h-5 rounded-full border-2 border-white shadow bg-gradient-to-br from-[#FFE4EC] via-white to-[#E0F2FE]"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Share Bar -->
+        <div class="bg-white rounded-2xl border-2 border-[#EFE5D8] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#9B5DE5]">Ready to send?</p>
+            <p class="text-sm font-semibold text-[#1F1A24] truncate" id="quick-recipient-label">For Maya · From You</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="quick-preview-btn" type="button" class="btn-pop px-3.5 py-2 rounded-xl bg-[#FFF3E0] hover:bg-[#FFE6BF] text-[#1F1A24] text-xs font-bold border border-[#F5D099]">
+              Preview Gift
+            </button>
+            <button id="quick-share-btn" type="button" class="btn-pop px-4 py-2 rounded-xl bg-[#FF5E7E] hover:bg-[#F24B6D] text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Get Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Customizer Controls -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-[#EFE5D8] card-shadow overflow-hidden">
+        <!-- Tabs -->
+        <div class="border-b-2 border-[#F4ECE1] px-3 sm:px-5 pt-3 flex flex-wrap gap-1">
+          <button type="button" data-tab="silhouette" class="studio-tab px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold rounded-t-xl border-b-2 whitespace-nowrap transition-all">
+            1. Style &amp; Fit
+          </button>
+          <button type="button" data-tab="colours" class="studio-tab px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold rounded-t-xl border-b-2 whitespace-nowrap transition-all">
+            2. Colours
+          </button>
+          <button type="button" data-tab="art" class="studio-tab px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold rounded-t-xl border-b-2 whitespace-nowrap transition-all">
+            3. Art &amp; Embroidery
+          </button>
+          <button type="button" data-tab="messages" class="studio-tab px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold rounded-t-xl border-b-2 whitespace-nowrap transition-all">
+            4. Messages &amp; Surprises
+          </button>
+          <button type="button" data-tab="share" class="studio-tab px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold rounded-t-xl border-b-2 whitespace-nowrap transition-all">
+            5. Send Link
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-6">
+
+          <!-- TAB 1: STYLE & FIT -->
+          <div id="tab-silhouette" class="tab-panel space-y-6">
+            <div>
+              <h2 class="text-base font-extrabold mb-1">Render Style</h2>
+              <p class="text-xs text-[#6E6578] mb-3">Choose between playful hand-drawn illustration or cozy textured knitwear.</p>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-render-mode="illustrated" class="render-card p-3.5 rounded-2xl border-2 text-left transition-all">
+                  <div class="text-lg mb-1">✏️ Illustrated</div>
+                  <div class="text-xs text-[#6E6578]">Crisp ink outlines, storybook charm &amp; bold graphic pops.</div>
+                </button>
+                <button type="button" data-render-mode="realistic" class="render-card p-3.5 rounded-2xl border-2 text-left transition-all">
+                  <div class="text-lg mb-1">🧶 Realistic Knit</div>
+                  <div class="text-xs text-[#6E6578]">Woven stitch texture, soft 3D folds &amp; raised embroidery.</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="text-base font-extrabold mb-1">Neckline</h2>
+              <p class="text-xs text-[#6E6578] mb-3">Pick the collar silhouette.</p>
+              <div id="neckline-options" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+            </div>
+
+            <div>
+              <h2 class="text-base font-extrabold mb-1">Fit &amp; Cut</h2>
+              <p class="text-xs text-[#6E6578] mb-3">Adjust proportions and drape.</p>
+              <div id="fit-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: COLOURS -->
+          <div id="tab-colours" class="tab-panel hidden space-y-6">
+            <div>
+              <h2 class="text-base font-extrabold mb-1">Curated Colour Combos</h2>
+              <p class="text-xs text-[#6E6578] mb-3">Start with a palette or mix your own below.</p>
+              <div id="palette-presets" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#F4ECE1]">
+              <div>
+                <label class="block text-xs font-bold text-[#1F1A24] mb-2">Sweater Base Colour</label>
+                <div class="flex items-center gap-2.5">
+                  <input id="color-base" type="color" class="w-11 h-11 rounded-xl border-2 border-[#E5D8C7] cursor-pointer p-0.5 bg-white" />
+                  <div id="swatches-base" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#1F1A24] mb-2">Ribbing &amp; Trim (Collar/Cuffs)</label>
+                <div class="flex items-center gap-2.5">
+                  <input id="color-trim" type="color" class="w-11 h-11 rounded-xl border-2 border-[#E5D8C7] cursor-pointer p-0.5 bg-white" />
+                  <div id="swatches-trim" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#1F1A24] mb-2">Art &amp; Pattern Accent</label>
+                <div class="flex items-center gap-2.5">
+                  <input id="color-accent" type="color" class="w-11 h-11 rounded-xl border-2 border-[#E5D8C7] cursor-pointer p-0.5 bg-white" />
+                  <div id="swatches-accent" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#1F1A24] mb-2">Embroidery Thread</label>
+                <div class="flex items-center gap-2.5">
+                  <input id="color-embroidery" type="color" class="w-11 h-11 rounded-xl border-2 border-[#E5D8C7] cursor-pointer p-0.5 bg-white" />
+                  <div id="swatches-embroidery" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: ART & EMBROIDERY -->
+          <div id="tab-art" class="tab-panel hidden space-y-6">
+            <div>
+              <h2 class="text-base font-extrabold mb-1">Sweater Art &amp; Knit Pattern</h2>
+              <p class="text-xs text-[#6E6578] mb-3">Layer patterns, colourblocking, or motifs onto the knit.</p>
+              <div id="art-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <div class="pt-3 border-t border-[#F4ECE1]">
+              <h2 class="text-base font-extrabold mb-1">Embroidery Patch</h2>
+              <p class="text-xs text-[#6E6578] mb-3">Add a stitched icon and choose where it sits.</p>
+              <div id="embroidery-icon-options" class="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-4"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="embroidery-text-input" class="block text-xs font-bold mb-1.5">Custom Stitch Text / Initials</label>
+                  <input id="embroidery-text-input" type="text" maxlength="12" placeholder="e.g. COZY or MK" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E5D8C7] focus:border-[#9B5DE5] focus:outline-none text-sm font-semibold" />
+                  <p class="text-[11px] text-[#6E6578] mt-1">Up to 12 characters stitched onto the sweater.</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1.5">Placement</label>
+                  <div id="placement-options" class="grid grid-cols-3 gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: MESSAGES & SURPRISES -->
+          <div id="tab-messages" class="tab-panel hidden space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="friend-name-input" class="block text-xs font-bold mb-1.5">Friend's Name (To)</label>
+                <input id="friend-name-input" type="text" maxlength="30" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E5D8C7] focus:border-[#FF5E7E] focus:outline-none text-sm font-semibold" />
+              </div>
+              <div>
+                <label for="sender-name-input" class="block text-xs font-bold mb-1.5">Your Name (From)</label>
+                <input id="sender-name-input" type="text" maxlength="30" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E5D8C7] focus:border-[#FF5E7E] focus:outline-none text-sm font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <label for="main-note-input" class="block text-xs font-bold mb-1.5">Main Surprise Note</label>
+              <textarea id="main-note-input" rows="3" maxlength="360" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E5D8C7] focus:border-[#FF5E7E] focus:outline-none text-sm"></textarea>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-[#F4ECE1]">
+              <h3 class="text-sm font-extrabold">Interactive Little Surprises</h3>
+              <p class="text-xs text-[#6E6578]">Toggle which interactive experiences your friend gets to play with and customize each message.</p>
+
+              <!-- Scratch Card -->
+              <div class="p-3.5 rounded-2xl bg-[#FFF9F2] border border-[#EFE5D8] space-y-2">
+                <label class="flex items-center justify-between cursor-pointer">
+                  <span class="text-sm font-bold flex items-center gap-2">🪙 Scratch-Off Secret Card</span>
+                  <input id="toggle-scratch" type="checkbox" class="w-4 h-4 accent-[#FF5E7E]" />
+                </label>
+                <input id="scratch-msg-input" type="text" maxlength="140" placeholder="Hidden message under the foil..." class="w-full px-3 py-2 rounded-xl border border-[#E5D8C7] bg-white text-xs sm:text-sm" />
+              </div>
+
+              <!-- Loose Thread -->
+              <div class="p-3.5 rounded-2xl bg-[#FFF9F2] border border-[#EFE5D8] space-y-2">
+                <label class="flex items-center justify-between cursor-pointer">
+                  <span class="text-sm font-bold flex items-center gap-2">🧶 Pull the Loose Thread (On Sweater)</span>
+                  <input id="toggle-thread" type="checkbox" class="w-4 h-4 accent-[#FF5E7E]" />
+                </label>
+                <input id="thread-msg-input" type="text" maxlength="140" placeholder="Secret note revealed when they pull the yarn..." class="w-full px-3 py-2 rounded-xl border border-[#E5D8C7] bg-white text-xs sm:text-sm" />
+              </div>
+
+              <!-- Care Tag -->
+              <div class="p-3.5 rounded-2xl bg-[#FFF9F2] border border-[#EFE5D8] space-y-2">
+                <label class="flex items-center justify-between cursor-pointer">
+                  <span class="text-sm font-bold flex items-center gap-2">🏷️ Funny Care Label</span>
+                  <input id="toggle-tag" type="checkbox" class="w-4 h-4 accent-[#FF5E7E]" />
+                </label>
+                <input id="tag-msg-input" type="text" maxlength="140" placeholder="e.g. Hand wash with iced coffee &amp; good vibes." class="w-full px-3 py-2 rounded-xl border border-[#E5D8C7] bg-white text-xs sm:text-sm" />
+              </div>
+
+              <!-- Pocket Envelope -->
+              <div class="p-3.5 rounded-2xl bg-[#FFF9F2] border border-[#EFE5D8] space-y-2">
+                <label class="flex items-center justify-between cursor-pointer">
+                  <span class="text-sm font-bold flex items-center gap-2">💌 Pocket Envelope Note</span>
+                  <input id="toggle-envelope" type="checkbox" class="w-4 h-4 accent-[#FF5E7E]" />
+                </label>
+                <input id="envelope-msg-input" type="text" maxlength="160" placeholder="An extra P.S. tucked inside an envelope..." class="w-full px-3 py-2 rounded-xl border border-[#E5D8C7] bg-white text-xs sm:text-sm" />
+              </div>
+
+              <!-- Fortune Spinner -->
+              <div class="p-3.5 rounded-2xl bg-[#FFF9F2] border border-[#EFE5D8] space-y-2">
+                <label class="flex items-center justify-between cursor-pointer">
+                  <span class="text-sm font-bold flex items-center gap-2">🎡 Little Boost Spinner (3 Mini Notes)</span>
+                  <input id="toggle-spinner" type="checkbox" class="w-4 h-4 accent-[#FF5E7E]" />
+                </label>
+                <input id="spinner-msg-input" type="text" maxlength="200" placeholder="Separate 3 mini notes with | (vertical bar)" class="w-full px-3 py-2 rounded-xl border border-[#E5D8C7] bg-white text-xs sm:text-sm" />
+                <p class="text-[11px] text-[#6E6578]">Separate multiple mini-messages with <code>|</code></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: SEND LINK -->
+          <div id="tab-share" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-br from-[#FFF3E0] via-[#FFE4EC] to-[#E8F5FF] p-5 border-2 border-[#1F1A24]/10">
+              <h2 class="text-lg font-extrabold mb-1">Your Custom Surprise Link</h2>
+              <p class="text-xs sm:text-sm text-[#4A4254] mb-4">
+                Every sweater &amp; message combination creates its own unique link! Send a different link to each friend—no database needed.
+              </p>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="share-url-output" type="text" readonly class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#E5D8C7] text-xs font-mono text-[#1F1A24]" />
+                <button id="copy-link-btn" type="button" class="btn-pop px-5 py-2.5 rounded-xl bg-[#1F1A24] hover:bg-[#342C3D] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shrink-0">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  Copy Link
+                </button>
+              </div>
+
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button id="open-preview-from-share" type="button" class="btn-pop px-4 py-2 rounded-xl bg-white hover:bg-[#FFFDF9] text-[#1F1A24] text-xs font-bold border border-black/10 flex items-center gap-1.5">
+                  <i data-lucide="gift" class="w-3.5 h-3.5 text-[#FF5E7E]"></i>
+                  Test Unwrap Experience
+                </button>
+                <button id="new-friend-reset-btn" type="button" class="btn-pop px-4 py-2 rounded-xl bg-white hover:bg-[#FFFDF9] text-[#1F1A24] text-xs font-bold border border-black/10 flex items-center gap-1.5">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-[#06D6A0]"></i>
+                  Make Another for a New Friend
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#FFF9F2] border border-[#EFE5D8] p-4 space-y-2">
+              <h3 class="text-sm font-extrabold flex items-center gap-2">🌐 Making Your Link Live on the Web</h3>
+              <p class="text-xs text-[#554C60] leading-relaxed">
+                Once you host this single HTML file on a free static host (such as <strong>Netlify Drop</strong>, <strong>Vercel</strong>, or <strong>GitHub Pages</strong>), the <strong>Copy Link</strong> button above will automatically include your live <code>https://...</code> domain so your friends can open their custom sweater from any phone or laptop!
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SURPRISE UNWRAP VIEW ==================== -->
+    <section id="surprise-view" class="hidden max-w-4xl mx-auto">
+
+      <!-- Stage 1: Gift Box Intro -->
+      <div id="gift-intro" class="py-10 sm:py-16 flex flex-col items-center text-center animate-pop">
+        <div id="gift-box-card" class="w-full max-w-md rounded-3xl p-8 sm:p-10 border-2 border-[#1F1A24]/10 card-shadow vibe-confetti relative overflow-hidden">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-[#FF5E7E] mb-2">Special Delivery</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1F1A24] mb-1">
+            A lil something for <span id="intro-friend-name" class="text-[#9B5DE5]">Maya</span>
+          </h2>
+          <p class="text-sm font-medium text-[#554C60] mb-7">
+            Hand-knitted &amp; packed with care by <span id="intro-sender-name" class="font-bold text-[#1F1A24]">You</span>
+          </p>
+
+          <button id="unwrap-btn" type="button" class="btn-pop group relative mx-auto w-44 h-44 rounded-3xl bg-white border-4 border-[#1F1A24] shadow-xl flex flex-col items-center justify-center gap-2 hover:scale-105 transition-transform">
+            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-6 bg-[#FF5E7E]/25 pointer-events-none"></div>
+            <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-6 bg-[#FF5E7E]/25 pointer-events-none"></div>
+            <span class="text-5xl group-hover:scale-110 transition-transform relative z-10">🎁</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-[#1F1A24] text-white px-3 py-1 rounded-full relative z-10">
+              Tap to Unwrap
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stage 2: Unwrapped Experience -->
+      <div id="gift-unwrapped" class="hidden space-y-6 animate-pop">
+        <!-- Hero Sweater + Main Note -->
+        <div id="unwrapped-hero" class="rounded-3xl border-2 border-[#1F1A24]/10 p-5 sm:p-8 card-shadow relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 relative z-10">
+            <span class="px-3 py-1 rounded-full bg-white/90 text-[#1F1A24] text-xs font-extrabold shadow-sm">
+              ✨ Custom-made for <span id="unwrapped-friend-badge">Maya</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <button id="unwrapped-mode-toggle" type="button" class="px-3 py-1 rounded-full bg-white/90 hover:bg-white text-[#1F1A24] text-xs font-bold shadow-sm">
+                Switch Knit / Sketch
+              </button>
+              <button id="replay-unwrap-btn" type="button" class="px-3 py-1 rounded-full bg-white/90 hover:bg-white text-[#1F1A24] text-xs font-bold shadow-sm">
+                🎁 Replay
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
+            <!-- Sweater Display -->
+            <div class="md:col-span-7 flex flex-col items-center">
+              <div id="unwrapped-sweater-wrap" class="w-full max-w-sm flex items-center justify-center animate-float cursor-pointer" title="Tap the sweater!">
+                <!-- Dynamic SVG injected here -->
+              </div>
+
+              <!-- Sweater Interactive Actions -->
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+                <button id="action-pull-thread" type="button" class="btn-pop px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-[#1F1A24] text-xs font-bold shadow-sm border border-black/10 flex items-center gap-1.5">
+                  🧶 Pull Loose Thread
+                </button>
+                <button id="action-flip-tag" type="button" class="btn-pop px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-[#1F1A24] text-xs font-bold shadow-sm border border-black/10 flex items-center gap-1.5">
+                  🏷️ Read Care Label
+                </button>
+                <button id="action-sparkle-patch" type="button" class="btn-pop px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-[#1F1A24] text-xs font-bold shadow-sm border border-black/10 flex items-center gap-1.5">
+                  ✨ Tap Embroidery
+                </button>
+              </div>
+
+              <!-- Dynamic Sweater Pop-up Note -->
+              <div id="sweater-secret-reveal" class="hidden mt-3 w-full max-w-sm bg-white/95 text-[#1F1A24] rounded-2xl p-3.5 border-2 border-[#1F1A24] shadow-md text-center animate-pop">
+                <p id="sweater-secret-title" class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF5E7E] mb-0.5"></p>
+                <p id="sweater-secret-body" class="text-sm font-semibold"></p>
+              </div>
+            </div>
+
+            <!-- Main Stationery Letter -->
+            <div class="md:col-span-5">
+              <div class="bg-[#FFFDF9] text-[#1F1A24] rounded-2xl p-5 sm:p-6 border-2 border-[#1F1A24]/15 shadow-lg transform md:rotate-1">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-[#FF5E7E]">A lil note</span>
+                  <span class="text-lg">💌</span>
+                </div>
+                <p class="font-hand text-2xl font-bold text-[#9B5DE5] mb-2">
+                  Dear <span id="letter-friend-name">Maya</span>,
+                </p>
+                <p id="letter-main-body" class="text-sm sm:text-base leading-relaxed text-[#2D2636] whitespace-pre-line mb-4"></p>
+                <p class="font-hand text-xl font-bold text-right text-[#1F1A24]">
+                  — <span id="letter-sender-name">You</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Little Surprises Tray -->
+        <div id="surprises-tray" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Scratch Card -->
+          <div id="card-scratch" class="bg-white rounded-3xl border-2 border-[#EFE5D8] p-5 card-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-extrabold">🪙 Scratch-Off Secret</h3>
+                <button id="reset-scratch-btn" type="button" class="text-[11px] font-bold text-[#9B5DE5] hover:underline">Reset</button>
+              </div>
+              <p class="text-xs text-[#6E6578] mb-3">Rub the rainbow foil below to reveal your secret!</p>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden border-2 border-dashed border-[#E5D8C7] bg-[#FFF9F2] h-28 flex items-center justify-center p-3 text-center">
+              <p id="scratch-reveal-text" class="text-sm font-bold text-[#1F1A24]"></p>
+              <canvas id="scratch-canvas" class="scratch-canvas absolute inset-0 w-full h-full"></canvas>
+            </div>
+          </div>
+
+          <!-- Pocket Envelope -->
+          <div id="card-envelope" class="bg-white rounded-3xl border-2 border-[#EFE5D8] p-5 card-shadow flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold mb-1">💌 Pocket Envelope</h3>
+              <p class="text-xs text-[#6E6578] mb-3">Tap the envelope to slide out an extra P.S.</p>
+            </div>
+            <button id="envelope-toggle-btn" type="button" class="btn-pop w-full rounded-2xl bg-gradient-to-br from-[#FFE4EC] to-[#FFF3E0] border-2 border-[#FFD1DC] p-4 text-center min-h-[112px] flex flex-col items-center justify-center transition-all">
+              <span id="envelope-closed-state" class="space-y-1">
+                <span class="text-3xl block">✉️</span>
+                <span class="text-xs font-bold text-[#FF5E7E]">Tap to Open</span>
+              </span>
+              <span id="envelope-open-state" class="hidden text-sm font-semibold text-[#1F1A24] animate-pop"></span>
+            </button>
+          </div>
+
+          <!-- Little Boost Spinner -->
+          <div id="card-spinner" class="bg-white rounded-3xl border-2 border-[#EFE5D8] p-5 card-shadow flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold mb-1">🎡 Little Boost Spinner</h3>
+              <p class="text-xs text-[#6E6578] mb-3">Spin for one of your custom mini-messages.</p>
+            </div>
+            <div class="rounded-2xl bg-[#F4FBF8] border-2 border-[#B8EFE0] p-4 text-center min-h-[112px] flex flex-col items-center justify-center gap-2">
+              <p id="spinner-result-text" class="text-sm font-bold text-[#1F1A24]">Tap spin for a boost ✨</p>
+              <button id="spin-boost-btn" type="button" class="btn-pop px-4 py-1.5 rounded-full bg-[#06D6A0] hover:bg-[#05B889] text-white text-xs font-extrabold shadow-sm">
+                Spin!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer CTA for Recipient -->
+        <div class="text-center pt-2 pb-6">
+          <button id="make-own-btn" type="button" class="btn-pop inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#FFF3E0] border-2 border-[#EFE5D8] text-xs sm:text-sm font-bold text-[#1F1A24] shadow-sm">
+            <span>🧶</span> Make &amp; send a lil something to a friend
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== STATE & OPTIONS ====================
+    const DEFAULT_STATE = {
+      renderMode: 'illustrated', // 'illustrated' | 'realistic'
+      neckline: 'crew',          // 'crew' | 'turtle' | 'vneck' | 'halfzip' | 'boat'
+      fit: 'oversized',          // 'classic' | 'oversized' | 'cropped' | 'boxy'
+      baseColor: '#FF8FA3',
+      trimColor: '#FFF3E0',
+      accentColor: '#FFD166',
+      embroideryColor: '#1F1A24',
+      art: 'stars',              // 'none' | 'stripe' | 'colorblock' | 'argyle' | 'checker' | 'sunburst' | 'stars' | 'waves'
+      embroideryIcon: 'heart',   // 'none' | 'heart' | 'star' | 'daisy' | 'lightning' | 'cherry' | 'cloud' | 'butterfly' | 'smiley'
+      embroideryPlacement: 'left-chest', // 'left-chest' | 'center' | 'cuff'
+      embroideryText: 'COZY',
+      vibe: 'confetti',          // 'confetti' | 'sunset' | 'mint' | 'starry' | 'checker'
+      friendName: 'Maya',
+      senderName: 'Alex',
+      mainNote: 'Thought you deserved a little extra warmth today! Custom-knitted this just for you—hope it makes you smile every time you look at it.',
+      enableScratch: true,
+      scratchMsg: 'Redeem this for 1 iced coffee + pastry on me ☕🥐',
+      enableThread: true,
+      threadMsg: 'Psst! You are honestly my favorite human to hang out with.',
+      enableTag: true,
+      tagMsg: '100% Pure Good Vibes. Hand wash with laughter. Never tumble dry on Mondays.',
+      enableEnvelope: true,
+      envelopeMsg: 'P.S. Let’s plan a catch-up soon—I miss your chaotic energy!',
+      enableSpinner: true,
+      spinnerMsgs: 'You’ve got this ✨ | Main character energy 🌟 | Snack break approved 🍪'
+    };
+
+    let state = { ...DEFAULT_STATE };
+    let currentTab = 'silhouette';
+    let appMode = 'studio'; // 'studio' | 'surprise'
+    let soundEnabled = true;
+    let envelopeOpen = false;
+    let spinnerIndex = -1;
+    let audioCtx = null;
+
+    const NECKLINES = [
+      { id: 'crew', label: 'Crewneck', desc: 'Classic round' },
+      { id: 'turtle', label: 'Turtleneck', desc: 'Cozy fold' },
+      { id: 'vneck', label: 'V-Neck', desc: 'Sharp & preppy' },
+      { id: 'halfzip', label: 'Half-Zip', desc: 'Sporty collar' },
+      { id: 'boat', label: 'Boatneck', desc: 'Wide & breezy' }
+    ];
+
+    const FITS = [
+      { id: 'classic', label: 'Classic', desc: 'Balanced fit' },
+      { id: 'oversized', label: 'Oversized', desc: 'Extra slouchy' },
+      { id: 'cropped', label: 'Cropped', desc: 'Short & cute' },
+      { id: 'boxy', label: 'Boxy', desc: 'Wide & modern' }
+    ];
+
+    const PALETTES = [
+      { name: 'Berry Tart', base: '#FF8FA3', trim: '#FFF3E0', accent: '#FFD166', emb: '#4A154B' },
+      { name: 'Matcha Cream', base: '#80ED99', trim: '#FFFDF7', accent: '#22577A', emb: '#1B4332' },
+      { name: 'Sunshine Pop', base: '#FFD166', trim: '#FF5E7E', accent: '#118AB2', emb: '#1F1A24' },
+      { name: 'Cosmic Lilac', base: '#B892FF', trim: '#FFE5EC', accent: '#06D6A0', emb: '#240046' },
+      { name: 'Retro Varsity', base: '#118AB2', trim: '#FFD166', accent: '#EF476F', emb: '#FFFFFF' },
+      { name: 'Cloud Candy', base: '#A0E7E5', trim: '#FFAEBC', accent: '#FBE7C6', emb: '#3D2C8D' }
+    ];
+
+    const QUICK_SWATCHES = ['#FF5E7E', '#FF9F1C', '#FFD166', '#06D6A0', '#118AB2', '#9B5DE5', '#FFF3E0', '#1F1A24'];
+
+    const ARTS = [
+      { id: 'none', label: 'Solid Knit', icon: '🧶' },
+      { id: 'stripe', label: 'Chest Stripe', icon: '➖' },
+      { id: 'colorblock', label: 'Colorblock', icon: '🎨' },
+      { id: 'argyle', label: 'Argyle', icon: '♦️' },
+      { id: 'checker', label: 'Checkerboard', icon: '🏁' },
+      { id: 'sunburst', label: 'Sunburst', icon: '☀️' },
+      { id: 'stars', label: 'Star Scatter', icon: '⭐' },
+      { id: 'waves', label: 'Retro Waves', icon: '〰️' }
+    ];
+
+    const EMBROIDERY_ICONS = [
+      { id: 'none', label: 'None', emoji: '🚫' },
+      { id: 'heart', label: 'Heart', emoji: '❤️' },
+      { id: 'star', label: 'Star', emoji: '⭐' },
+      { id: 'daisy', label: 'Daisy', emoji: '🌼' },
+      { id: 'lightning', label: 'Bolt', emoji: '⚡' },
+      { id: 'cherry', label: 'Cherry', emoji: '🍒' },
+      { id: 'cloud', label: 'Cloud', emoji: '☁️' },
+      { id: 'butterfly', label: 'Butterfly', emoji: '🦋' },
+      { id: 'smiley', label: 'Smiley', emoji: '😊' }
+    ];
+
+    const PLACEMENTS = [
+      { id: 'left-chest', label: 'Chest' },
+      { id: 'center', label: 'Center' },
+      { id: 'cuff', label: 'Cuff' }
+    ];
+
+    // ==================== AUDIO & EFFECTS ====================
+    function playChime(type = 'pop') {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === 'unwrap' ? [523.25, 659.25, 783.99, 1046.5] : [660, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    function fireConfetti(burst = 'medium') {
+      if (typeof confetti !== 'function') return;
+      const colors = ['#FF5E7E', '#FFD166', '#06D6A0', '#118AB2', '#9B5DE5'];
+      if (burst === 'big') {
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 }, colors });
+        setTimeout(() => confetti({ particleCount: 55, angle: 60, spread: 55, origin: { x: 0.1 }, colors }), 200);
+        setTimeout(() => confetti({ particleCount: 55, angle: 120, spread: 55, origin: { x: 0.9 }, colors }), 350);
+      } else {
+        confetti({ particleCount: 38, spread: 55, origin: { y: 0.65 }, colors });
+      }
+    }
+
+    function showToast(text, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // ==================== COLOR HELPERS ====================
+    function adjustColor(hex, amount) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ==================== SWEATER SVG GENERATOR ====================
+    function renderSweaterSVG(cfg, uid = 'main') {
+      const isReal = cfg.renderMode === 'realistic';
+      const strokeCol = isReal ? adjustColor(cfg.baseColor, -48) : '#1F1A24';
+      const strokeW = isReal ? 1.6 : 3.4;
+
+      // Fit geometry
+      let bodyW = 160;
+      let bodyBottomY = 265;
+      let shoulderW = 166;
+      let sleeveDrop = 0;
+      let sleeveW = 46;
+
+      if (cfg.fit === 'oversized') {
+        bodyW = 186;
+        bodyBottomY = 278;
+        shoulderW = 196;
+        sleeveDrop = 14;
+        sleeveW = 56;
+      } else if (cfg.fit === 'cropped') {
+        bodyW = 162;
+        bodyBottomY = 224;
+        shoulderW = 168;
+        sleeveDrop = 2;
+        sleeveW = 46;
+      } else if (cfg.fit === 'boxy') {
+        bodyW = 188;
+        bodyBottomY = 248;
+        shoulderW = 192;
+        sleeveDrop = 8;
+        sleeveW = 50;
+      }
+
+      const cx = 180;
+      const topY = 66;
+      const halfB = bodyW / 2;
+      const halfS = shoulderW / 2;
+      const ribH = 22;
+
+      // Body silhouette path
+      const bodyPath = `
+        M ${cx - 42} ${topY}
+        Q ${cx} ${topY + 10} ${cx + 42} ${topY}
+        L ${cx + halfS} ${topY + 18 + sleeveDrop}
+        L ${cx + halfB} ${topY + 95}
+        L ${cx + halfB} ${bodyBottomY}
+        L ${cx - halfB} ${bodyBottomY}
+        L ${cx - halfB} ${topY + 95}
+        L ${cx - halfS} ${topY + 18 + sleeveDrop}
+        Z
+      `;
+
+      // Left & Right Sleeves
+      const leftSleevePath = `
+        M ${cx - halfS + 4} ${topY + 18 + sleeveDrop}
+        L ${cx - halfS - 54} ${topY + 115 + sleeveDrop}
+        L ${cx - halfS - 54 + sleeveW} ${topY + 132 + sleeveDrop}
+        L ${cx - halfB + 2} ${topY + 95}
+        Z
+      `;
+      const rightSleevePath = `
+        M ${cx + halfS - 4} ${topY + 18 + sleeveDrop}
+        L ${cx + halfS + 54} ${topY + 115 + sleeveDrop}
+        L ${cx + halfS + 54 - sleeveW} ${topY + 132 + sleeveDrop}
+        L ${cx + halfB - 2} ${topY + 95}
+        Z
+      `;
+
+      // Left & Right Cuffs
+      const leftCuffPath = `
+        M ${cx - halfS - 54} ${topY + 115 + sleeveDrop}
+        L ${cx - halfS - 60} ${topY + 130 + sleeveDrop}
+        L ${cx - halfS - 60 + sleeveW} ${topY + 147 + sleeveDrop}
+        L ${cx - halfS - 54 + sleeveW} ${topY + 132 + sleeveDrop}
+        Z
+      `;
+      const rightCuffPath = `
+        M ${cx + halfS + 54} ${topY + 115 + sleeveDrop}
+        L ${cx + halfS + 60} ${topY + 130 + sleeveDrop}
+        L ${cx + halfS + 60 - sleeveW} ${topY + 147 + sleeveDrop}
+        L ${cx + halfS + 54 - sleeveW} ${topY + 132 + sleeveDrop}
+        Z
+      `;
+
+      // Neckline SVG
+      let neckSVG = '';
+      if (cfg.neckline === 'crew') {
+        neckSVG = `
+          <path d="M ${cx - 42} ${topY} Q ${cx} ${topY + 34} ${cx + 42} ${topY} L ${cx + 34} ${topY - 6} Q ${cx} ${topY + 20} ${cx - 34} ${topY - 6} Z"
+            fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+          <path d="M ${cx - 34} ${topY - 6} Q ${cx} ${topY + 16} ${cx + 34} ${topY - 6}"
+            fill="${adjustColor(cfg.trimColor, -35)}" stroke="${strokeCol}" stroke-width="${strokeW * 0.7}" />
+        `;
+      } else if (cfg.neckline === 'turtle') {
+        neckSVG = `
+          <rect x="${cx - 36}" y="${topY - 28}" width="72" height="34" rx="10"
+            fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" />
+          <path d="M ${cx - 34} ${topY - 12} Q ${cx} ${topY - 6} ${cx + 34} ${topY - 12}"
+            fill="none" stroke="${strokeCol}" stroke-width="${strokeW * 0.65}" opacity="0.6" />
+        `;
+      } else if (cfg.neckline === 'vneck') {
+        neckSVG = `
+          <path d="M ${cx - 42} ${topY} L ${cx} ${topY + 46} L ${cx + 42} ${topY} L ${cx + 32} ${topY - 4} L ${cx} ${topY + 31} L ${cx - 32} ${topY - 4} Z"
+            fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+          <path d="M ${cx - 32} ${topY - 4} L ${cx} ${topY + 28} L ${cx + 32} ${topY - 4} Z"
+            fill="${adjustColor(cfg.trimColor, -35)}" opacity="0.45" />
+        `;
+      } else if (cfg.neckline === 'halfzip') {
+        neckSVG = `
+          <path d="M ${cx - 38} ${topY - 18} L ${cx + 38} ${topY - 18} L ${cx + 44} ${topY + 8} L ${cx - 44} ${topY + 8} Z"
+            fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+          <line x1="${cx}" y1="${topY - 14}" x2="${cx}" y2="${topY + 56}" stroke="#64748B" stroke-width="3.5" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${topY + 56}" r="5" fill="#CBD5E1" stroke="#334155" stroke-width="1.5" />
+        `;
+      } else if (cfg.neckline === 'boat') {
+        neckSVG = `
+          <path d="M ${cx - 56} ${topY + 2} Q ${cx} ${topY + 18} ${cx + 56} ${topY + 2} L ${cx + 50} ${topY - 5} Q ${cx} ${topY + 8} ${cx - 50} ${topY - 5} Z"
+            fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+        `;
+      }
+
+      // Art Pattern clipped to body
+      let artSVG = '';
+      if (cfg.art === 'stripe') {
+        artSVG = `
+          <rect x="${cx - 120}" y="${topY + 62}" width="240" height="22" fill="${cfg.accentColor}" />
+          <rect x="${cx - 120}" y="${topY + 90}" width="240" height="8" fill="${cfg.trimColor}" opacity="0.9" />
+        `;
+      } else if (cfg.art === 'colorblock') {
+        artSVG = `
+          <rect x="${cx - 120}" y="${topY + 75}" width="240" height="220" fill="${cfg.accentColor}" opacity="0.9" />
+          <rect x="${cx - 120}" y="${topY + 72}" width="240" height="8" fill="${cfg.trimColor}" />
+        `;
+      } else if (cfg.art === 'argyle') {
+        const diamonds = [];
+        for (let row = 0; row < 4; row++) {
+          for (let col = -2; col <= 2; col++) {
+            const dx = cx + col * 42 + (row % 2 ? 21 : 0);
+            const dy = topY + 52 + row * 48;
+            diamonds.push(`<polygon points="${dx},${dy - 22} ${dx + 18},${dy} ${dx},${dy + 22} ${dx - 18},${dy}" fill="${cfg.accentColor}" opacity="0.85" />`);
+            diamonds.push(`<polygon points="${dx},${dy - 22} ${dx + 18},${dy} ${dx},${dy + 22} ${dx - 18},${dy}" fill="none" stroke="${cfg.trimColor}" stroke-width="1.5" stroke-dasharray="3 3" />`);
+          }
+        }
+        artSVG = diamonds.join('');
+      } else if (cfg.art === 'checker') {
+        const cells = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if ((r + c) % 2 === 0) {
+              cells.push(`<rect x="${cx - 120 + c * 30}" y="${topY + r * 30}" width="30" height="30" fill="${cfg.accentColor}" opacity="0.78" />`);
+            }
+          }
+        }
+        artSVG = cells.join('');
+      } else if (cfg.art === 'sunburst') {
+        const rays = [];
+        for (let i = 0; i < 12; i++) {
+          const ang = (i * 30) * Math.PI / 180;
+          const x2 = cx + Math.cos(ang) * 140;
+          const y2 = (topY + 95) + Math.sin(ang) * 140;
+          rays.push(`<line x1="${cx}" y1="${topY + 95}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${cfg.accentColor}" stroke-width="8" stroke-linecap="round" opacity="0.5" />`);
+        }
+        artSVG = rays.join('') + `<circle cx="${cx}" cy="${topY + 95}" r="28" fill="${cfg.accentColor}" opacity="0.92" />`;
+      } else if (cfg.art === 'stars') {
+        const pts = [
+          [cx - 48, topY + 55, 10], [cx + 52, topY + 62, 12], [cx - 12, topY + 115, 9],
+          [cx + 38, topY + 135, 11], [cx - 56, topY + 148, 8], [cx + 5, topY + 65, 7],
+          [cx - 25, topY + 175, 10], [cx + 55, topY + 185, 8]
+        ];
+        artSVG = pts.map(([sx, sy, sr]) =>
+          `<path d="M ${sx} ${sy - sr} L ${sx + sr * 0.28} ${sy - sr * 0.28} L ${sx + sr} ${sy} L ${sx + sr * 0.28} ${sy + sr * 0.28} L ${sx} ${sy + sr} L ${sx - sr * 0.28} ${sy + sr * 0.28} L ${sx - sr} ${sy} L ${sx - sr * 0.28} ${sy - sr * 0.28} Z" fill="${cfg.accentColor}" />`
+        ).join('');
+      } else if (cfg.art === 'waves') {
+        const waves = [0, 1, 2, 3].map(i => {
+          const y = topY + 65 + i * 38;
+          return `<path d="M ${cx - 120} ${y} Q ${cx - 60} ${y - 16} ${cx} ${y} T ${cx + 120} ${y}" fill="none" stroke="${cfg.accentColor}" stroke-width="10" stroke-linecap="round" opacity="0.88" />`;
+        });
+        artSVG = waves.join('');
+      }
+
+      // Embroidery Icon & Text
+      let embX = cx + 34;
+      let embY = topY + 72;
+      if (cfg.embroideryPlacement === 'center') {
+        embX = cx;
+        embY = topY + 108;
+      } else if (cfg.embroideryPlacement === 'cuff') {
+        embX = cx - halfS - 32;
+        embY = topY + 126 + sleeveDrop;
+      }
+
+      const ec = cfg.embroideryColor;
+      let iconSVG = '';
+      if (cfg.embroideryIcon === 'heart') {
+        iconSVG = `<path d="M 0 6 C -8 -2 -16 4 -12 12 C -8 18 0 22 0 22 C 0 22 8 18 12 12 C 16 4 8 -2 0 6 Z" fill="${ec}" transform="translate(0,-10)" />`;
+      } else if (cfg.embroideryIcon === 'star') {
+        iconSVG = `<polygon points="0,-13 3.8,-4 13,-4 5.5,2 8.5,11 0,5.5 -8.5,11 -5.5,2 -13,-4 -3.8,-4" fill="${ec}" />`;
+      } else if (cfg.embroideryIcon === 'daisy') {
+        iconSVG = `
+          <circle cx="0" cy="-8" r="4.5" fill="${ec}" />
+          <circle cx="8" cy="-2" r="4.5" fill="${ec}" />
+          <circle cx="5" cy="7" r="4.5" fill="${ec}" />
+          <circle cx="-5" cy="7" r="4.5" fill="${ec}" />
+          <circle cx="-8" cy="-2" r="4.5" fill="${ec}" />
+          <circle cx="0" cy="0" r="4.2" fill="#FFD166" />
+        `;
+      } else if (cfg.embroideryIcon === 'lightning') {
+        iconSVG = `<polygon points="2,-14 -8,2 -1,2 -4,14 9,-2 1,-2" fill="${ec}" />`;
+      } else if (cfg.embroideryIcon === 'cherry') {
+        iconSVG = `
+          <path d="M -5 4 Q -1 -8 4 -11 M 6 5 Q 4 -6 4 -11" fill="none" stroke="#06D6A0" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="-6" cy="6" r="5.5" fill="${ec}" />
+          <circle cx="6" cy="7" r="5.5" fill="${ec}" />
+        `;
+      } else if (cfg.embroideryIcon === 'cloud') {
+        iconSVG = `<path d="M -10 6 A 5 5 0 0 1 -8 -3 A 6 6 0 0 1 4 -4 A 5 5 0 0 1 10 6 Z" fill="${ec}" />`;
+      } else if (cfg.embroideryIcon === 'butterfly') {
+        iconSVG = `
+          <ellipse cx="-6" cy="-4" rx="6" ry="5" fill="${ec}" />
+          <ellipse cx="6" cy="-4" rx="6" ry="5" fill="${ec}" />
+          <ellipse cx="-5" cy="5" rx="4.5" ry="4" fill="${ec}" opacity="0.85" />
+          <ellipse cx="5" cy="5" rx="4.5" ry="4" fill="${ec}" opacity="0.85" />
+          <line x1="0" y1="-8" x2="0" y2="8" stroke="#1F1A24" stroke-width="2" stroke-linecap="round" />
+        `;
+      } else if (cfg.embroideryIcon === 'smiley') {
+        iconSVG = `
+          <circle cx="0" cy="0" r="11" fill="${ec}" />
+          <circle cx="-3.5" cy="-2" r="1.5" fill="#FFF" />
+          <circle cx="3.5" cy="-2" r="1.5" fill="#FFF" />
+          <path d="M -4.5 3 Q 0 7 4.5 3" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round" />
+        `;
+      }
+
+      const embText = escapeHtml(cfg.embroideryText.trim());
+      const embScale = cfg.embroideryPlacement === 'cuff' ? 0.72 : (cfg.embroideryPlacement === 'center' ? 1.15 : 0.92);
+      const embTextSVG = embText
+        ? `<text x="0" y="${cfg.embroideryIcon !== 'none' ? 24 : 4}" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" letter-spacing="1.2" fill="${ec}">${embText}</text>`
+        : '';
+
+      const embroideryGroup = (cfg.embroideryIcon !== 'none' || embText)
+        ? `<g transform="translate(${embX}, ${embY}) scale(${embScale})" ${isReal ? `filter="url(#emb-shadow-${uid})"` : ''}>
+            ${iconSVG}
+            ${embTextSVG}
+          </g>`
+        : '';
+
+      // Realistic Knit Texture & 3D Shading
+      const defs = `
+        <defs>
+          <clipPath id="body-clip-${uid}">
+            <path d="${bodyPath}" />
+          </clipPath>
+          <pattern id="knit-pattern-${uid}" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path d="M 1 1 L 4 6 L 7 1" fill="none" stroke="#000000" stroke-width="1.1" stroke-opacity="0.14" stroke-linecap="round" />
+            <path d="M 1 5 L 4 8 L 7 5" fill="none" stroke="#FFFFFF" stroke-width="0.9" stroke-opacity="0.16" stroke-linecap="round" />
+          </pattern>
+          <linearGradient id="body-shade-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+            <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.2" />
+          </linearGradient>
+          <filter id="emb-shadow-${uid}" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.35" />
+          </filter>
+          <filter id="soft-drop-${uid}" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#1F1A24" flood-opacity="0.14" />
+          </filter>
+        </defs>
+      `;
+
+      // Loose yarn thread at hem (if enabled)
+      const looseThreadSVG = cfg.enableThread
+        ? `<path d="M ${cx + halfB - 18} ${bodyBottomY + ribH - 2} Q ${cx + halfB - 10} ${bodyBottomY + ribH + 14} ${cx + halfB - 20} ${bodyBottomY + ribH + 22}"
+            fill="none" stroke="${cfg.trimColor}" stroke-width="3" stroke-linecap="round" />
+           <circle cx="${cx + halfB - 20}" cy="${bodyBottomY + ribH + 22}" r="3.5" fill="${cfg.accentColor}" stroke="${strokeCol}" stroke-width="1.2" />`
+        : '';
+
+      // Ribbing lines on hem
+      const ribLines = [];
+      for (let rx = cx - halfB + 8; rx < cx + halfB - 4; rx += 10) {
+        ribLines.push(`<line x1="${rx}" y1="${bodyBottomY + 2}" x2="${rx}" y2="${bodyBottomY + ribH - 2}" stroke="${strokeCol}" stroke-width="1.2" opacity="0.22" />`);
+      }
+
+      // Illustrated comic fold lines
+      const comicFolds = !isReal
+        ? `<path d="M ${cx - halfB + 14} ${topY + 95} Q ${cx - halfB + 26} ${topY + 115} ${cx - halfB + 18} ${topY + 135}" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" opacity="0.35" />
+           <path d="M ${cx + halfB - 14} ${topY + 95} Q ${cx + halfB - 26} ${topY + 115} ${cx + halfB - 18} ${topY + 135}" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" opacity="0.35" />`
+        : '';
+
+      return `
+        <svg viewBox="0 0 360 325" class="w-full max-w-[330px] h-auto select-none" aria-label="Custom sweater preview">
+          ${defs}
+          <g filter="url(#soft-drop-${uid})">
+            <!-- Sleeves -->
+            <path d="${leftSleevePath}" fill="${isReal ? adjustColor(cfg.baseColor, -10) : cfg.baseColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+            <path d="${rightSleevePath}" fill="${isReal ? adjustColor(cfg.baseColor, -14) : cfg.baseColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+
+            <!-- Cuffs -->
+            <path d="${leftCuffPath}" fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+            <path d="${rightCuffPath}" fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+
+            <!-- Main Body -->
+            <path d="${bodyPath}" fill="${cfg.baseColor}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+
+            <!-- Clipped Art & Knit Overlay -->
+            <g clip-path="url(#body-clip-${uid})">
+              ${artSVG}
+              ${isReal ? `<rect x="0" y="0" width="360" height="325" fill="url(#knit-pattern-${uid})" />` : ''}
+              ${isReal ? `<rect x="0" y="0" width="360" height="325" fill="url(#body-shade-${uid})" />` : ''}
+            </g>
+
+            <!-- Body Outline on top of clipped art -->
+            <path d="${bodyPath}" fill="none" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+
+            ${isReal ? `<path d="${leftSleevePath}" fill="url(#knit-pattern-${uid})" opacity="0.7" />` : ''}
+            ${isReal ? `<path d="${rightSleevePath}" fill="url(#knit-pattern-${uid})" opacity="0.7" />` : ''}
+
+            <!-- Hem Ribbing -->
+            <rect x="${cx - halfB}" y="${bodyBottomY}" width="${bodyW}" height="${ribH}" rx="4"
+              fill="${cfg.trimColor}" stroke="${strokeCol}" stroke-width="${strokeW}" />
+            ${ribLines.join('')}
+
+            ${comicFolds}
+            ${neckSVG}
+            ${embroideryGroup}
+            ${looseThreadSVG}
+          </g>
+        </svg>
+      `;
+    }
+
+    // ==================== URL HASH ENCODING / DECODING ====================
+    function encodeStateToHash(s) {
+      const json = JSON.stringify(s);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeHashToState(hash) {
+      try {
+        let b64 = hash.replace(/^#gift=/, '').replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        return { ...DEFAULT_STATE, ...parsed };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getShareURL() {
+      const base = window.location.href.split('#')[0];
+      return `${base}#gift=${encodeStateToHash(state)}`;
+    }
+
+    // ==================== RENDER CONTROLS & UI ====================
+    function renderOptionGrids() {
+      // Necklines
+      const neckWrap = document.getElementById('neckline-options');
+      neckWrap.innerHTML = NECKLINES.map(n => `
+        <button type="button" data-neckline="${n.id}" class="neck-btn p-2.5 rounded-xl border-2 text-left transition-all ${state.neckline === n.id ? 'border-[#FF5E7E] bg-[#FFF0F3]' : 'border-[#EFE5D8] hover:border-[#D8C9B8]'}">
+          <div class="text-xs font-extrabold">${n.label}</div>
+          <div class="text-[11px] text-[#6E6578]">${n.desc}</div>
+        </button>
+      `).join('');
+
+      // Fits
+      const fitWrap = document.getElementById('fit-options');
+      fitWrap.innerHTML = FITS.map(f => `
+        <button type="button" data-fit="${f.id}" class="fit-btn p-2.5 rounded-xl border-2 text-left transition-all ${state.fit === f.id ? 'border-[#9B5DE5] bg-[#F6F0FF]' : 'border-[#EFE5D8] hover:border-[#D8C9B8]'}">
+          <div class="text-xs font-extrabold">${f.label}</div>
+          <div class="text-[11px] text-[#6E6578]">${f.desc}</div>
+        </button>
+      `).join('');
+
+      // Palettes
+      const palWrap = document.getElementById('palette-presets');
+      palWrap.innerHTML = PALETTES.map((p, i) => `
+        <button type="button" data-palette="${i}" class="pal-btn p-2.5 rounded-xl border-2 border-[#EFE5D8] hover:border-[#1F1A24] text-left transition-all flex items-center justify-between gap-2">
+          <span class="text-xs font-bold">${p.name}</span>
+          <span class="flex -space-x-1">
+            <span class="w-4 h-4 rounded-full border border-white" style="background:${p.base}"></span>
+            <span class="w-4 h-4 rounded-full border border-white" style="background:${p.trim}"></span>
+            <span class="w-4 h-4 rounded-full border border-white" style="background:${p.accent}"></span>
+          </span>
+        </button>
+      `).join('');
+
+      // Swatches
+      const renderSwatches = (elId, key) => {
+        document.getElementById(elId).innerHTML = QUICK_SWATCHES.map(col => `
+          <button type="button" data-color-key="${key}" data-color-val="${col}"
+            class="swatch-btn w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${state[key].toUpperCase() === col ? 'border-[#1F1A24] scale-110' : 'border-white shadow-sm'}"
+            style="background:${col}"></button>
+        `).join('');
+      };
+      renderSwatches('swatches-base', 'baseColor');
+      renderSwatches('swatches-trim', 'trimColor');
+      renderSwatches('swatches-accent', 'accentColor');
+      renderSwatches('swatches-embroidery', 'embroideryColor');
+
+      // Art patterns
+      document.getElementById('art-options').innerHTML = ARTS.map(a => `
+        <button type="button" data-art="${a.id}" class="art-btn p-2.5 rounded-xl border-2 text-left transition-all ${state.art === a.id ? 'border-[#FF9F1C] bg-[#FFF7E6]' : 'border-[#EFE5D8] hover:border-[#D8C9B8]'}">
+          <div class="text-base mb-0.5">${a.icon}</div>
+          <div class="text-xs font-bold">${a.label}</div>
+        </button>
+      `).join('');
+
+      // Embroidery icons
+      document.getElementById('embroidery-icon-options').innerHTML = EMBROIDERY_ICONS.map(e => `
+        <button type="button" data-emb-icon="${e.id}" class="emb-icon-btn p-2 rounded-xl border-2 text-center transition-all ${state.embroideryIcon === e.id ? 'border-[#06D6A0] bg-[#ECFDF7]' : 'border-[#EFE5D8] hover:border-[#D8C9B8]'}">
+          <div class="text-lg">${e.emoji}</div>
+          <div class="text-[11px] font-bold">${e.label}</div>
+        </button>
+      `).join('');
+
+      // Placements
+      document.getElementById('placement-options').innerHTML = PLACEMENTS.map(pl => `
+        <button type="button" data-placement="${pl.id}" class="place-btn py-2.5 px-2 rounded-xl border-2 text-xs font-bold transition-all ${state.embroideryPlacement === pl.id ? 'border-[#9B5DE5] bg-[#F6F0FF]' : 'border-[#EFE5D8] hover:border-[#D8C9B8]'}">
+          ${pl.label}
+        </button>
+      `).join('');
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('color-base').value = state.baseColor;
+      document.getElementById('color-trim').value = state.trimColor;
+      document.getElementById('color-accent').value = state.accentColor;
+      document.getElementById('color-embroidery').value = state.embroideryColor;
+
+      document.getElementById('embroidery-text-input').value = state.embroideryText;
+      document.getElementById('friend-name-input').value = state.friendName;
+      document.getElementById('sender-name-input').value = state.senderName;
+      document.getElementById('main-note-input').value = state.mainNote;
+
+      document.getElementById('toggle-scratch').checked = state.enableScratch;
+      document.getElementById('scratch-msg-input').value = state.scratchMsg;
+      document.getElementById('toggle-thread').checked = state.enableThread;
+      document.getElementById('thread-msg-input').value = state.threadMsg;
+      document.getElementById('toggle-tag').checked = state.enableTag;
+      document.getElementById('tag-msg-input').value = state.tagMsg;
+      document.getElementById('toggle-envelope').checked = state.enableEnvelope;
+      document.getElementById('envelope-msg-input').value = state.envelopeMsg;
+      document.getElementById('toggle-spinner').checked = state.enableSpinner;
+      document.getElementById('spinner-msg-input').value = state.spinnerMsgs;
+    }
+
+    function updateStudioUI() {
+      // Render sweater
+      document.getElementById('studio-sweater-wrap').innerHTML = renderSweaterSVG(state, 'studio');
+
+      // Stage vibe
+      const stage = document.getElementById('studio-stage');
+      stage.className = `rounded-3xl border-2 border-[#1F1A24]/10 p-5 sm:p-6 card-shadow transition-all duration-300 relative overflow-hidden vibe-${state.vibe}`;
+
+      // Render mode pills & cards
+      document.querySelectorAll('.render-mode-pill').forEach(btn => {
+        const active = btn.dataset.renderMode === state.renderMode;
+        btn.className = `render-mode-pill px-3 py-1 rounded-full text-xs font-bold transition-all ${active ? 'bg-[#1F1A24] text-white shadow' : 'text-[#1F1A24] hover:bg-black/5'}`;
+      });
+      document.querySelectorAll('.render-card').forEach(card => {
+        const active = card.dataset.renderMode === state.renderMode;
+        card.className = `render-card p-3.5 rounded-2xl border-2 text-left transition-all ${active ? 'border-[#1F1A24] bg-[#FFF9F2] shadow-sm' : 'border-[#EFE5D8] hover:border-[#D8C9B8]'}`;
+      });
+
+      // Summary badge
+      const neckLabel = NECKLINES.find(n => n.id === state.neckline)?.label || 'Crewneck';
+      const fitLabel = FITS.find(f => f.id === state.fit)?.label || 'Classic';
+      const modeLabel = state.renderMode === 'realistic' ? 'Realistic Knit' : 'Illustrated';
+      document.getElementById('sweater-summary-badge').textContent = `${neckLabel} · ${fitLabel} · ${modeLabel}`;
+
+      // Recipient label
+      document.getElementById('quick-recipient-label').textContent = `For ${state.friendName || 'Friend'} · From ${state.senderName || 'You'}`;
+
+      // Share URL
+      document.getElementById('share-url-output').value = getShareURL();
+
+      renderOptionGrids();
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `studio-tab px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold rounded-t-xl border-b-2 whitespace-nowrap transition-all ${active ? 'border-[#FF5E7E] text-[#FF5E7E] bg-[#FFF9F2]' : 'border-transparent text-[#6E6578] hover:text-[#1F1A24]'}`;
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+      });
+    }
+
+    function setAppMode(mode, skipIntro = false) {
+      appMode = mode;
+      document.getElementById('studio-view').classList.toggle('hidden', mode !== 'studio');
+      document.getElementById('surprise-view').classList.toggle('hidden', mode !== 'surprise');
+
+      const sBtn = document.getElementById('nav-studio-btn');
+      const gBtn = document.getElementById('nav-surprise-btn');
+      sBtn.className = `px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all ${mode === 'studio' ? 'bg-white text-[#1F1A24] shadow-sm' : 'text-[#6E6578] hover:text-[#1F1A24]'}`;
+      gBtn.className = `px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all ${mode === 'surprise' ? 'bg-[#FF5E7E] text-white shadow-sm' : 'text-[#6E6578] hover:text-[#1F1A24]'}`;
+
+      if (mode === 'surprise') {
+        populateSurpriseView(skipIntro);
+      } else {
+        updateStudioUI();
+      }
+    }
+
+    // ==================== SURPRISE VIEW LOGIC ====================
+    function populateSurpriseView(skipIntro = false) {
+      const friend = state.friendName.trim() || 'Friend';
+      const sender = state.senderName.trim() || 'Someone special';
+
+      document.getElementById('intro-friend-name').textContent = friend;
+      document.getElementById('intro-sender-name').textContent = sender;
+      document.getElementById('unwrapped-friend-badge').textContent = friend;
+      document.getElementById('letter-friend-name').textContent = friend;
+      document.getElementById('letter-sender-name').textContent = sender;
+      document.getElementById('letter-main-body').textContent = state.mainNote;
+
+      const hero = document.getElementById('unwrapped-hero');
+      hero.className = `rounded-3xl border-2 border-[#1F1A24]/10 p-5 sm:p-8 card-shadow relative overflow-hidden vibe-${state.vibe}`;
+      const introCard = document.getElementById('gift-box-card');
+      introCard.className = `w-full max-w-md rounded-3xl p-8 sm:p-10 border-2 border-[#1F1A24]/10 card-shadow relative overflow-hidden vibe-${state.vibe}`;
+
+      document.getElementById('unwrapped-sweater-wrap').innerHTML = renderSweaterSVG(state, 'surprise');
+
+      // Sweater interactive buttons visibility
+      document.getElementById('action-pull-thread').classList.toggle('hidden', !state.enableThread);
+      document.getElementById('action-flip-tag').classList.toggle('hidden', !state.enableTag);
+      document.getElementById('sweater-secret-reveal').classList.add('hidden');
+
+      // Surprises tray cards
+      document.getElementById('card-scratch').classList.toggle('hidden', !state.enableScratch);
+      document.getElementById('card-envelope').classList.toggle('hidden', !state.enableEnvelope);
+      document.getElementById('card-spinner').classList.toggle('hidden', !state.enableSpinner);
+
+      document.getElementById('scratch-reveal-text').textContent = state.scratchMsg;
+      envelopeOpen = false;
+      document.getElementById('envelope-closed-state').classList.remove('hidden');
+      document.getElementById('envelope-open-state').classList.add('hidden');
+      document.getElementById('envelope-open-state').textContent = state.envelopeMsg;
+      document.getElementById('spinner-result-text').textContent = 'Tap spin for a boost ✨';
+
+      if (skipIntro) {
+        document.getElementById('gift-intro').classList.add('hidden');
+        document.getElementById('gift-unwrapped').classList.remove('hidden');
+        setTimeout(initScratchCanvas, 50);
+      } else {
+        document.getElementById('gift-intro').classList.remove('hidden');
+        document.getElementById('gift-unwrapped').classList.add('hidden');
+      }
+    }
+
+    function initScratchCanvas() {
+      const canvas = document.getElementById('scratch-canvas');
+      if (!canvas || !state.enableScratch) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(220, rect.width);
+      canvas.height = Math.max(100, rect.height);
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#FF5E7E');
+      grad.addColorStop(0.5, '#FFD166');
+      grad.addColorStop(1, '#9B5DE5');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ SCRATCH HERE ✨', canvas.width / 2, canvas.height / 2 + 4);
+
+      let drawing = false;
+      const scratchAt = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = (clientX - r.left) * (canvas.width / r.width);
+        const y = (clientY - r.top) * (canvas.height / r.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      canvas.onpointerdown = (e) => { drawing = true; scratchAt(e); };
+      canvas.onpointermove = (e) => { if (drawing) scratchAt(e); };
+      window.addEventListener('pointerup', () => { drawing = false; });
+    }
+
+    function showSweaterSecret(title, body) {
+      const box = document.getElementById('sweater-secret-reveal');
+      document.getElementById('sweater-secret-title').textContent = title;
+      document.getElementById('sweater-secret-body').textContent = body;
+      box.classList.remove('hidden');
+      const wrap = document.getElementById('unwrapped-sweater-wrap');
+      wrap.classList.remove('animate-wiggle');
+      void wrap.offsetWidth;
+      wrap.classList.add('animate-wiggle');
+      playChime('pop');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    function attachListeners() {
+      // Navigation
+      document.getElementById('nav-studio-btn').addEventListener('click', () => setAppMode('studio'));
+      document.getElementById('nav-surprise-btn').addEventListener('click', () => setAppMode('surprise', false));
+      document.getElementById('quick-preview-btn').addEventListener('click', () => setAppMode('surprise', false));
+      document.getElementById('open-preview-from-share').addEventListener('click', () => setAppMode('surprise', false));
+      document.getElementById('make-own-btn').addEventListener('click', () => setAppMode('studio'));
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.innerHTML = `<i data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+        showToast(soundEnabled ? 'Sound effects on' : 'Sound effects muted', soundEnabled ? '🔊' : '🔇');
+      });
+
+      // Tabs
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Render Mode pills & cards
+      document.querySelectorAll('[data-render-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.renderMode = btn.dataset.renderMode;
+          updateStudioUI();
+        });
+      });
+
+      // Vibes
+      document.querySelectorAll('.vibe-dot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vibe = btn.dataset.vibe;
+          updateStudioUI();
+        });
+      });
+
+      // Delegated clicks on dynamic option grids
+      document.getElementById('studio-view').addEventListener('click', (e) => {
+        const neckBtn = e.target.closest('[data-neckline]');
+        if (neckBtn) { state.neckline = neckBtn.dataset.neckline; updateStudioUI(); return; }
+
+        const fitBtn = e.target.closest('[data-fit]');
+        if (fitBtn) { state.fit = fitBtn.dataset.fit; updateStudioUI(); return; }
+
+        const palBtn = e.target.closest('[data-palette]');
+        if (palBtn) {
+          const p = PALETTES[Number(palBtn.dataset.palette)];
+          state.baseColor = p.base;
+          state.trimColor = p.trim;
+          state.accentColor = p.accent;
+          state.embroideryColor = p.emb;
+          syncInputsFromState();
+          updateStudioUI();
+          return;
+        }
+
+        const swBtn = e.target.closest('[data-color-key]');
+        if (swBtn) {
+          state[swBtn.dataset.colorKey] = swBtn.dataset.colorVal;
+          syncInputsFromState();
+          updateStudioUI();
+          return;
+        }
+
+        const artBtn = e.target.closest('[data-art]');
+        if (artBtn) { state.art = artBtn.dataset.art; updateStudioUI(); return; }
+
+        const embBtn = e.target.closest('[data-emb-icon]');
+        if (embBtn) { state.embroideryIcon = embBtn.dataset.embIcon; updateStudioUI(); return; }
+
+        const plBtn = e.target.closest('[data-placement]');
+        if (plBtn) { state.embroideryPlacement = plBtn.dataset.placement; updateStudioUI(); return; }
+      });
+
+      // Color pickers
+      ['base', 'trim', 'accent', 'embroidery'].forEach(k => {
+        const map = { base: 'baseColor', trim: 'trimColor', accent: 'accentColor', embroidery: 'embroideryColor' };
+        document.getElementById(`color-${k}`).addEventListener('input', (e) => {
+          state[map[k]] = e.target.value;
+          updateStudioUI();
+        });
+      });
+
+      // Text & Checkbox inputs
+      const bindInput = (id, key, isCheck = false) => {
+        document.getElementById(id).addEventListener(isCheck ? 'change' : 'input', (e) => {
+          state[key] = isCheck ? e.target.checked : e.target.value;
+          updateStudioUI();
+        });
+      };
+      bindInput('embroidery-text-input', 'embroideryText');
+      bindInput('friend-name-input', 'friendName');
+      bindInput('sender-name-input', 'senderName');
+      bindInput('main-note-input', 'mainNote');
+      bindInput('toggle-scratch', 'enableScratch', true);
+      bindInput('scratch-msg-input', 'scratchMsg');
+      bindInput('toggle-thread', 'enableThread', true);
+      bindInput('thread-msg-input', 'threadMsg');
+      bindInput('toggle-tag', 'enableTag', true);
+      bindInput('tag-msg-input', 'tagMsg');
+      bindInput('toggle-envelope', 'enableEnvelope', true);
+      bindInput('envelope-msg-input', 'envelopeMsg');
+      bindInput('toggle-spinner', 'enableSpinner', true);
+      bindInput('spinner-msg-input', 'spinnerMsgs');
+
+      // Randomize Sweater
+      document.getElementById('randomize-btn').addEventListener('click', () => {
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        const pal = pick(PALETTES);
+        state.renderMode = pick(['illustrated', 'realistic']);
+        state.neckline = pick(NECKLINES).id;
+        state.fit = pick(FITS).id;
+        state.art = pick(ARTS).id;
+        state.embroideryIcon = pick(EMBROIDERY_ICONS).id;
+        state.vibe = pick(['confetti', 'sunset', 'mint', 'starry', 'checker']);
+        state.baseColor = pal.base;
+        state.trimColor = pal.trim;
+        state.accentColor = pal.accent;
+        state.embroideryColor = pal.emb;
+        syncInputsFromState();
+        updateStudioUI();
+        playChime('pop');
+      });
+
+      // Share & Copy
+      const copyShareLink = () => {
+        const url = getShareURL();
+        document.getElementById('share-url-output').value = url;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('Surprise link copied!', '🎉')).catch(() => fallbackCopy(url));
+        } else {
+          fallbackCopy(url);
+        }
+      };
+
+      const fallbackCopy = (text) => {
+        const inp = document.getElementById('share-url-output');
+        inp.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        showToast('Surprise link copied!', '🎉');
+      };
+
+      document.getElementById('copy-link-btn').addEventListener('click', copyShareLink);
+      document.getElementById('quick-share-btn').addEventListener('click', () => {
+        switchTab('share');
+        copyShareLink();
+      });
+
+      document.getElementById('new-friend-reset-btn').addEventListener('click', () => {
+        state.friendName = '';
+        state.embroideryText = '';
+        syncInputsFromState();
+        updateStudioUI();
+        switchTab('messages');
+        showToast('Ready for a new friend!', '🧶');
+      });
+
+      // Surprise View Actions
+      document.getElementById('unwrap-btn').addEventListener('click', () => {
+        document.getElementById('gift-intro').classList.add('hidden');
+        document.getElementById('gift-unwrapped').classList.remove('hidden');
+        playChime('unwrap');
+        fireConfetti('big');
+        setTimeout(initScratchCanvas, 60);
+      });
+
+      document.getElementById('replay-unwrap-btn').addEventListener('click', () => {
+        populateSurpriseView(false);
+      });
+
+      document.getElementById('unwrapped-mode-toggle').addEventListener('click', () => {
+        state.renderMode = state.renderMode === 'realistic' ? 'illustrated' : 'realistic';
+        document.getElementById('unwrapped-sweater-wrap').innerHTML = renderSweaterSVG(state, 'surprise');
+        playChime('pop');
+      });
+
+      document.getElementById('action-pull-thread').addEventListener('click', () => {
+        showSweaterSecret('🧶 Loose Thread Secret', state.threadMsg);
+      });
+
+      document.getElementById('action-flip-tag').addEventListener('click', () => {
+        showSweaterSecret('🏷️ Care Instructions', state.tagMsg);
+      });
+
+      const sparklePatch = () => {
+        fireConfetti('medium');
+        const txt = state.embroideryText ? `"${state.embroideryText}"` : 'Custom Patch';
+        showSweaterSecret('✨ Stitched With Love', `This ${txt} embroidery was picked especially for ${state.friendName || 'you'}!`);
+      };
+      document.getElementById('action-sparkle-patch').addEventListener('click', sparklePatch);
+      document.getElementById('unwrapped-sweater-wrap').addEventListener('click', sparklePatch);
+
+      document.getElementById('reset-scratch-btn').addEventListener('click', initScratchCanvas);
+
+      document.getElementById('envelope-toggle-btn').addEventListener('click', () => {
+        envelopeOpen = !envelopeOpen;
+        document.getElementById('envelope-closed-state').classList.toggle('hidden', envelopeOpen);
+        document.getElementById('envelope-open-state').classList.toggle('hidden', !envelopeOpen);
+        if (envelopeOpen) playChime('pop');
+      });
+
+      document.getElementById('spin-boost-btn').addEventListener('click', () => {
+        const items = state.spinnerMsgs.split('|').map(s => s.trim()).filter(Boolean);
+        if (!items.length) return;
+        spinnerIndex = (spinnerIndex + 1) % items.length;
+        document.getElementById('spinner-result-text').textContent = items[spinnerIndex];
+        playChime('pop');
+        fireConfetti('medium');
+      });
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      attachListeners();
+
+      if (window.location.hash && window.location.hash.startsWith('#gift=')) {
+        const decoded = decodeHashToState(window.location.hash);
+        if (decoded) {
+          state = decoded;
+          syncInputsFromState();
+          setAppMode('surprise', false);
+          return;
+        }
+      }
+      syncInputsFromState();
+      switchTab('silhouette');
+      setAppMode('studio');
+    });
+  </script>
+</body>
+</html>
